@@ -134,6 +134,9 @@ There are 245 runs in 256 values, so only 11 values repeat the one before them, 
 
 ## The histogram
 
+<p align="center">
+  <img width="610" height="460" alt="histogram" src="https://github.com/user-attachments/assets/9b373a7b-0e5a-4f43-95c8-0ebd3e5b14cc" />
+</p>
 
 The x-axis is the byte value from 0 to 255 and the y-axis is how many times that value appears. The highest bars reach 6, and those are bytes 82 and 96. Most bars are only 1 or 2 high, which agrees with the table: 70 of the 137 values appear just once.
 
