@@ -1,7 +1,7 @@
 This script compresses the 256 bytes made by `prepare.sce` using three methods: Huffman, RLE and LZ78. Each encoder saves a packet file, and each decoder reads that file back to rebuild the bytes. A quick check at the end makes sure the decoded data is the same as the input and shows the size of each packet.
 
 Input: `data.bin` (the 256-byte payload in the `1. Data` folder)
-Output: `huffman.bin`, `rle.bin`, `lz78.bin` (the packets), `decoded_huffman.bin`, `decoded_rle.bin`, `decoded_lz78.bin` (the rebuilt data), and the results printed in the console
+Output: the packet (`huffman.bin`, `rle.bin`, `lz78.bin`) and the rebuilt data (`decoded_huffman.bin`, `decoded_rle.bin`, `decoded_lz78.bin`), each saved in its method's folder (`Huffman`, `RLE`, `LZ78`), plus `huffman_codebook.csv` in the `Huffman` folder and the results printed in the console
 
 ## What the three methods do
 
@@ -18,7 +18,7 @@ base = get_absolute_file_path("compress.sce");
 cd(base);
 ```
 
-`get_absolute_file_path` gives the folder of this script (`3. Compress`), and `cd` moves Scilab into it. So all the output files are saved next to this script.
+`get_absolute_file_path` gives the folder of this script (`3. Compress`), and `cd` moves Scilab into it. All the file paths after this start from this folder.
 
 ## Loading the functions
 
@@ -45,35 +45,58 @@ end
 
 `..` means "go up one folder", so the path goes from `3. Compress` to `Source-Coding`, then into `1. Data`. If the file is missing, `error` stops the script with a clear message.
 
+## Setting the output file names
+
+```scilab
+s = filesep();
+names   = ["huffman", "rle", "lz78"];
+folders = ["Huffman", "RLE", "LZ78"];
+pk  = folders + s + names + ".bin";
+dec = folders + s + "decoded_" + names + ".bin";
+```
+
+Each method saves its files in its own folder, next to its `.sce` files. Joining text in Scilab works on a whole list at once, so one line makes all three names. For example, `pk` becomes `Huffman\huffman.bin`, `RLE\rle.bin` and `LZ78\lz78.bin`, and `dec` becomes `Huffman\decoded_huffman.bin` and so on.
+
 ## Encoding and decoding
 
 ```scilab
-huffman_encode(in_file, "huffman.bin");
-rle_encode(in_file, "rle.bin");
-lz78_encode(in_file, "lz78.bin");
+huffman_encode(in_file, pk(1));
+rle_encode(in_file, pk(2));
+lz78_encode(in_file, pk(3));
 
-huffman_decode("huffman.bin", "decoded_huffman.bin");
-rle_decode("rle.bin", "decoded_rle.bin");
-lz78_decode("lz78.bin", "decoded_lz78.bin");
+huffman_decode(pk(1), dec(1));
+rle_decode(pk(2), dec(2));
+lz78_decode(pk(3), dec(3));
 ```
 
 Each encoder reads the same 256 bytes and saves its own packet. Each decoder is only given the packet file, not the original data, so everything it needs must be inside the packet. The rebuilt bytes are saved in files starting with `decoded_`.
+
+## Moving the codebook
+
+```scilab
+cb_new = "Huffman" + s + "huffman_codebook.csv";
+if isfile("huffman_codebook.csv") then
+    if isfile(cb_new) then deletefile(cb_new); end
+    movefile("huffman_codebook.csv", cb_new);
+end
+```
+
+`huffman_encode` also saves the codebook as `huffman_codebook.csv`, but it puts it in the main `3. Compress` folder. So we move it into the `Huffman` folder with the other Huffman files. If an old copy is already there, it is deleted first so the new one can take its place.
 
 ## Quick check
 
 ```scilab
 orig = read_bytes(in_file);
-names = ["huffman", "rle", "lz78"];
 mprintf("\n=== QUICK CHECK ===\n");
 for m = 1:3
-    dec = read_bytes("decoded_" + names(m) + ".bin");
-    pk = fileinfo(names(m) + ".bin");
-    mprintf("%-8s packet %4d bytes   decoded equals input: %s\n", names(m), pk(1), string(isequal(orig, dec)));
+    d = read_bytes(dec(m));
+    fi = fileinfo(pk(m));
+    mprintf("%-8s packet %4d bytes   decoded equals input: %s\n", names(m), fi(1), string(isequal(orig, d)));
 end
 mprintf("Fixed-length baseline: 256 bytes\n");
 ```
 
-The loop builds each file name from `names`, for example `"decoded_" + "rle" + ".bin"` gives `decoded_rle.bin`. `isequal` gives `T` only if all 256 bytes match the original. `fileinfo(...)(1)` is the file size in bytes, so `pk(1)` is the real packet size.
+For each method, the loop reads the decoded file into `d`. `isequal` gives `T` only if all 256 bytes match the original. `fileinfo` gives information about the packet file, and its first value `fi(1)` is the real packet size in bytes.
 
 This is only a quick check. The full byte-by-byte comparison and SHA-256 checksums are in Section D.
 
