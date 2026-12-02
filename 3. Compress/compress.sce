@@ -1,5 +1,4 @@
 clear; clc;
-
 base = get_absolute_file_path("compress.sce");
 cd(base);
 
@@ -23,21 +22,36 @@ in_file = base + ".." + filesep() + "1. Data" + filesep() + "data.bin";
 if ~isfile(in_file) then
     error("Input file not found: " + in_file);
 end
-huffman_encode(in_file, "huffman.bin");
-rle_encode(in_file, "rle.bin");
-lz78_encode(in_file, "lz78.bin");
+
+// Packets and decoded files go into each method's own folder
+s = filesep();
+names   = ["huffman", "rle", "lz78"];
+folders = ["Huffman", "RLE", "LZ78"];
+pk  = folders + s + names + ".bin";
+dec = folders + s + "decoded_" + names + ".bin";
+
+// Encode
+huffman_encode(in_file, pk(1));
+rle_encode(in_file, pk(2));
+lz78_encode(in_file, pk(3));
 
 // Quick sanity check
-huffman_decode("huffman.bin", "decoded_huffman.bin");
-rle_decode("rle.bin", "decoded_rle.bin");
-lz78_decode("lz78.bin", "decoded_lz78.bin");
+huffman_decode(pk(1), dec(1));
+rle_decode(pk(2), dec(2));
+lz78_decode(pk(3), dec(3));
+
+// Codebook
+cb_new = "Huffman" + s + "huffman_codebook.csv";
+if isfile("huffman_codebook.csv") then
+    if isfile(cb_new) then deletefile(cb_new); end
+    movefile("huffman_codebook.csv", cb_new);
+end
 
 orig = read_bytes(in_file);
-names = ["huffman", "rle", "lz78"];
 mprintf("\n=== QUICK CHECK ===\n");
 for m = 1:3
-    dec = read_bytes("decoded_" + names(m) + ".bin");
-    pk = fileinfo(names(m) + ".bin");
-    mprintf("%-8s packet %4d bytes   decoded equals input: %s\n", names(m), pk(1), string(isequal(orig, dec)));
+    d = read_bytes(dec(m));
+    fi = fileinfo(pk(m));
+    mprintf("%-8s packet %4d bytes   decoded equals input: %s\n", names(m), fi(1), string(isequal(orig, d)));
 end
 mprintf("Fixed-length baseline: 256 bytes\n");
