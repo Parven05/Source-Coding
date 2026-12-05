@@ -2,7 +2,7 @@ clear; clc;
 cd(get_absolute_file_path("analysis.sci"));
 
 // Load the saved payload
-fd = mopen("../data/data.bin", "rb");
+fd = mopen("../1. Data/data.bin", "rb");
 d  = mget(256, "uc", fd);
 mclose(fd);
 d = d(:);                      // column vector, 256 x 1
