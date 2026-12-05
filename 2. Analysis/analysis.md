@@ -135,11 +135,9 @@ There are 245 runs in 256 values, so only 11 values repeat the one before them, 
 ## The histogram
 
 <p align="center">
-  <img width="610" height="460" alt="histogram" src="https://github.com/user-attachments/assets/0487f928-a40f-4a19-8001-e1572f46121f" />
+<img width="602" height="280" alt="image" src="https://github.com/user-attachments/assets/64ed6132-af7a-43ab-b724-d31768bb0071" />
 </p>
 
 The x-axis is the byte value from 0 to 255 and the y-axis is how many times that value appears. The highest bars reach 6, and those are bytes 82 and 96. Most bars are only 1 or 2 high, which agrees with the table: 70 of the 137 values appear just once.
 
 The bars are mostly grouped in the middle, roughly between byte 40 and byte 130, which is the common temperature range of about 10 to 18 °C. On the right side there are only a few short bars, which are the rare hot readings. The left side has a few cold readings too. So the data is spread over a wide range with no strong peak, which is the pattern of data that is hard to compress.
-
-Two small notes about the picture. The numbers on the x-axis are squeezed together and hard to read, because Scilab tries to label every value from 0 to 255. This is only a looks problem and does not change the data. The bars are drawn in black and blue by Scilab's default style, and the colours have no meaning.
